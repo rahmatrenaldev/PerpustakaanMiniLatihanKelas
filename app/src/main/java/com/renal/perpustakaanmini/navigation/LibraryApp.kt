@@ -101,18 +101,22 @@ fun LibraryApp(
                 )
             }
 
+
             composable(CATALOG) {
                 BookListScreen(
                     books = state.visibleBooks,
                     searchQuery = state.searchQuery,
                     favoriteIds = state.favoriteIds,
+                    onlyAvailable = state.onlyAvailable,
                     onQueryChange = libraryViewModel::updateSearchQuery,
+                    onOnlyAvailableChange = libraryViewModel::toggleOnlyAvailable,
                     onBookClick = { id ->
                         navController.navigate("detail/$id")
                     },
                     onToggleFavorite = libraryViewModel::toggleFavorite
                 )
             }
+
 
             composable(FAVORITES) {
                 FavoritesScreen(

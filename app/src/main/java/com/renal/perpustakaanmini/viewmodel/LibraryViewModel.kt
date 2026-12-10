@@ -7,10 +7,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** State dikelola di ViewModel, bukan di Composable. */
+/**
+ * State dikelola di ViewModel, bukan di Composable.
+ */
 class LibraryViewModel : ViewModel() {
 
     private val repository = BookRepository()
+
     private val _uiState = MutableStateFlow(
         LibraryUiState(books = repository.getAllBooks())
     )
@@ -33,6 +36,15 @@ class LibraryViewModel : ViewModel() {
             }
 
             current.copy(favoriteIds = nextIds)
+        }
+    }
+
+    // Mengaktifkan atau menonaktifkan filter stok buku
+    fun toggleOnlyAvailable() {
+        _uiState.update { current ->
+            current.copy(
+                onlyAvailable = !current.onlyAvailable
+            )
         }
     }
 }
