@@ -1,9 +1,62 @@
-
 package com.renal.perpustakaanmini.data
 
+import com.renal.perpustakaanmini.data.local.BookDao
+import com.renal.perpustakaanmini.data.local.BookEntity
+import com.renal.perpustakaanmini.data.local.toBook
+import com.renal.perpustakaanmini.data.local.toEntity
 import com.renal.perpustakaanmini.model.Book
+import kotlinx.coroutines.flow.Flow
 
-/** Repository sementara: data masih berasal dari memori. */
-class BookRepository {
-    fun getAllBooks(): List<Book> = sampleBooks
+/**
+ * Repository menyembunyikan akses DAO dari ViewModel dan UI.
+ */
+class BookRepository(private val dao: BookDao) {
+
+    val books: Flow<List<BookEntity>> = dao.observeAll()
+
+    suspend fun save(book: Book) {
+        val old = dao.findById(book.id)
+
+        if (old == null) {
+            dao.insert(book.toEntity())
+        } else {
+            dao.update(
+                old.copy(
+                    title = book.title,
+                    author = book.author,
+                    category = book.category,
+                    stock = book.stock
+                )
+            )
+        }
+    }
+
+    suspend fun delete(bookId: String) {
+        dao.findById(bookId)?.let { dao.delete(it) }
+    }
+
+    suspend fun toggleFavorite(bookId: String) {
+        dao.findById(bookId)?.let {
+            dao.update(it.copy(isFavorite = !it.isFavorite))
+        }
+    }
+
+    /**
+     * Data contoh hanya dimasukkan setelah tombol ditekan,
+     * bukan otomatis.
+     */
+    suspend fun seedDemoBooks() {
+        if (dao.countBooks() != 0) return
+
+        val demo = listOf(
+            Book("B001", "Pemrograman Kotlin", "Dewi Pratama", "Pemrograman", 5),
+            Book("B002", "Dasar Basis Data", "Bima Nugraha", "Basis Data", 3),
+            Book("B003", "Algoritma dan Struktur Data", "Alya Putri", "Algoritma", 4),
+            Book("B004", "Pengembangan Aplikasi Android", "Raka Wibowo", "Mobile", 2),
+            Book("B005", "Pemrograman Web", "Andi Saputra", "Web", 4),
+            Book("B006", "Jaringan Komputer", "Sinta Maharani", "Jaringan", 3)
+        )
+
+        dao.insertAll(demo.map { it.toEntity() })
+    }
 }
